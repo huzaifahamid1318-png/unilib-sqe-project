@@ -27,7 +27,7 @@ function logResult(tcId, title, status, detail = '') {
     console.log(`==================================================`);
 }
 
-// Helper to safely wait for redirect and read the updated flash banner without stale reference
+// Helper to safely wait for redirect and the updated flash banner without stale reference
 async function waitForFlashMessage(driver) {
     await driver.wait(until.urlContains('msg='), 5000);
     const flashMsg = await driver.wait(until.elementLocated(By.id('flash-msg')), 5000);
