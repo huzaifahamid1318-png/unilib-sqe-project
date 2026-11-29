@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="display: flex; gap: 20px; flex-wrap: wrap;">
+    <div class="card" style="flex: 1; min-width: 300px;">
+        <h2>Student / Librarian Login</h2>
+        <form method="POST" action="/login" id="login-form">
+            <div><input type="text" name="student_id" id="login-id" placeholder="Student ID (e.g. 22P-9001)" required style="width: 92%;"></div>
+            <div><input type="password" name="password" id="login-password" placeholder="Password" required style="width: 92%;"></div>
+            <button type="submit" id="login-btn" style="margin-top: 10px;">Login</button>
+        </form>
+        <p style="font-size: 13px; color: #666; margin-top: 15px;">
+            <strong>Default Accounts:</strong><br>
+            Student: <code>22P-9001</code> / <code>Pass@123</code><br>
+            Admin: <code>admin</code> / <code>Admin@123</code>
+        </p>
+    </div>
+
+    <div class="card" style="flex: 1; min-width: 300px;">
+        <h2>New Student Registration</h2>
+        <form method="POST" action="/register" id="register-form">
+            <div><input type="text" name="student_id" id="reg-id" placeholder="Roll No (8 chars, e.g. 22P-1234)" required style="width: 92%;"></div>
+            <div><input type="text" name="name" id="reg-name" placeholder="Full Name" required style="width: 92%;"></div>
+            <div><input type="password" name="password" id="reg-password" placeholder="Password (min 6 chars)" required style="width: 92%;"></div>
+            <button type="submit" id="register-btn" style="margin-top: 10px; background: #28a745;">Register</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

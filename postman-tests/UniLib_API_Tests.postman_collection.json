@@ -1,0 +1,295 @@
+{
+  "info": {
+    "_postman_id": "a3f8c210-7b12-49d1-9c44-unilib2026sqe",
+    "name": "UniLib REST API Test Suite (SE3002 Task 5)",
+    "description": "Automated Postman API test collection covering GET, POST, PUT, and DELETE endpoints for UniLib Library Management System, including positive and negative validation test cases with status-code and JSON body assertions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    },
+    {
+      "key": "createdBookId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "API-01: GET All Books (Positive)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains total count and books array\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"total\");",
+              "    pm.expect(jsonData.total).to.be.a(\"number\");",
+              "    pm.expect(jsonData).to.have.property(\"books\");",
+              "    pm.expect(jsonData.books).to.be.an(\"array\");",
+              "    pm.expect(jsonData.books.length).to.be.above(0);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/books",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "books"
+          ]
+        },
+        "description": "Retrieves all books from the UniLib catalog and verifies HTTP 200 and JSON structure."
+      },
+      "response": []
+    },
+    {
+      "name": "API-02: POST Create Book - Invalid Short Title (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400 Bad Request for invalid boundary input\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Error message validates title length constraint\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"error\");",
+              "    pm.expect(jsonData.error).to.eql(\"Title must be 3-60 characters\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"isbn\": \"978-9988776655\",\n    \"title\": \"AI\",\n    \"author\": \"Stuart Russell\",\n    \"category\": \"Artificial Intelligence\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/books",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "books"
+          ]
+        },
+        "description": "Negative test case submitting a 2-character title ('AI') below minimum boundary (3 chars). Expects HTTP 400."
+      },
+      "response": []
+    },
+    {
+      "name": "API-03: POST Create New Book (Positive)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const uniqueSuffix = Date.now().toString().slice(-10);",
+              "pm.collectionVariables.set(\"testIsbn\", \"978-\" + uniqueSuffix);"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Created book fields match request payload\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.eql(\"Book created\");",
+              "    pm.expect(jsonData.title).to.eql(\"Software Quality Engineering\");",
+              "    pm.expect(jsonData.status).to.eql(\"Available\");",
+              "    pm.expect(jsonData).to.have.property(\"id\");",
+              "    pm.collectionVariables.set(\"createdBookId\", jsonData.id);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"isbn\": \"{{testIsbn}}\",\n    \"title\": \"Software Quality Engineering\",\n    \"author\": \"Jeff Tian\",\n    \"category\": \"Software Engineering\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/books",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "books"
+          ]
+        },
+        "description": "Positive POST request creating a valid book record and storing its generated ID for subsequent PUT and DELETE tests."
+      },
+      "response": []
+    },
+    {
+      "name": "API-04: PUT Update Book Status & Title (Positive)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Updated book fields reflect new values\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.eql(\"Book updated\");",
+              "    pm.expect(jsonData.title).to.eql(\"Software Quality Engineering (2nd Ed.)\");",
+              "    pm.expect(jsonData.status).to.eql(\"Issued\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"title\": \"Software Quality Engineering (2nd Ed.)\",\n    \"status\": \"Issued\",\n    \"category\": \"Software Engineering\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/books/{{createdBookId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "books",
+            "{{createdBookId}}"
+          ]
+        },
+        "description": "Positive PUT request updating the title and status of the newly created book."
+      },
+      "response": []
+    },
+    {
+      "name": "API-05: DELETE Book Record (Positive)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Deletion confirmation message returned\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.eql(\"Book deleted\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/books/{{createdBookId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "books",
+            "{{createdBookId}}"
+          ]
+        },
+        "description": "Positive DELETE request removing the test book created in API-03."
+      },
+      "response": []
+    },
+    {
+      "name": "API-06: DELETE Non-Existent Book ID (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 404 Not Found for non-existent ID\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Error message confirms book not found\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.error).to.eql(\"Book not found\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/books/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "books",
+            "999999"
+          ]
+        },
+        "description": "Negative test attempting to delete a non-existent book ID (999999). Expects HTTP 404."
+      },
+      "response": []
+    }
+  ]
+}

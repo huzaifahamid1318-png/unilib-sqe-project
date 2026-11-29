@@ -1,0 +1,4 @@
+Label,# Samples,Average,Min,Max,Std. Dev.,Error %,Throughput,Received KB/sec,Sent KB/sec,Avg. Bytes
+GET /api/books (5 Users),100,30,7,361,47.40,0.000%,19.84127,41.85,2.44,2160.0
+GET /api/books (20 Users),400,75,4,288,52.91,0.000%,62.96238,132.81,7.75,2160.0
+TOTAL,500,66,4,361,54.94,0.000%,43.82505,92.44,5.39,2160.0

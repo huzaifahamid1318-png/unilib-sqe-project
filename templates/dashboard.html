@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h3>My Borrowing & Fine Status</h3>
+    <p>
+        <strong>Active Issued Books:</strong> {{ summary['active_count'] }} / 3 &nbsp;|&nbsp;
+        <strong>Total Overdue Fine:</strong> Rs. {{ summary['total_fine'] }} &nbsp;|&nbsp;
+        <strong>Status:</strong> <span id="borrow-status">{{ summary['status_msg'] }}</span>
+    </p>
+</div>
+
+<div class="card">
+    <h3>Add New Book to Catalog</h3>
+    <form method="POST" action="/books/add" id="add-book-form">
+        <input type="text" name="isbn" id="book-isbn" placeholder="ISBN (10-14 chars)" required>
+        <input type="text" name="title" id="book-title" placeholder="Book Title (3-60 chars)" required>
+        <input type="text" name="author" id="book-author" placeholder="Author Name" required>
+        <select name="category" id="book-category">
+            <option value="Software Engineering">Software Engineering</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Programming">Programming</option>
+            <option value="Mathematics">Mathematics</option>
+        </select>
+        <button type="submit" id="add-book-btn">Add Book</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Library Book Catalog</h3>
+    <form method="GET" action="/" id="search-form">
+        <input type="text" name="q" id="search-input" placeholder="Search title, author, or ISBN..." value="{{ search_q }}" style="width: 260px;">
+        <select name="category" id="category-filter">
+            <option value="">All Categories</option>
+            <option value="Software Engineering" {% if cat_filter == 'Software Engineering' %}selected{% endif %}>Software Engineering</option>
+            <option value="Computer Science" {% if cat_filter == 'Computer Science' %}selected{% endif %}>Computer Science</option>
+            <option value="Programming" {% if cat_filter == 'Programming' %}selected{% endif %}>Programming</option>
+            <option value="Mathematics" {% if cat_filter == 'Mathematics' %}selected{% endif %}>Mathematics</option>
+        </select>
+        <button type="submit" id="search-btn">Search</button>
+        <a href="/" style="margin-left: 8px; font-size: 13px;">Reset</a>
+    </form>
+
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>ISBN</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Issued To</th>
+            <th>Actions</th>
+        </tr>
+        {% for b in books %}
+        <tr>
+            <td>{{ b['id'] }}</td>
+            <td>{{ b['isbn'] }}</td>
+            <td>{{ b['title'] }}</td>
+            <td>{{ b['author'] }}</td>
+            <td>{{ b['category'] }}</td>
+            <td id="status-{{ b['id'] }}">
+                {% if b['status'] == 'Available' %}
+                    <span class="badge-avail">Available</span>
+                {% else %}
+                    <span class="badge-issued">Issued</span>
+                {% endif %}
+            </td>
+            <td>{{ b['issued_to'] or '-' }}</td>
+            <td>
+                {% if b['status'] == 'Available' %}
+                    <form method="POST" action="/books/issue/{{ b['id'] }}" style="display:inline;">
+                        <button type="submit" class="btn-issue" id="issue-{{ b['id'] }}">Issue</button>
+                    </form>
+                {% else %}
+                    <form method="POST" action="/books/return/{{ b['id'] }}" style="display:inline;">
+                        <button type="submit" class="btn-return" id="return-{{ b['id'] }}">Return</button>
+                    </form>
+                {% endif %}
+                <form method="POST" action="/books/delete/{{ b['id'] }}" style="display:inline;">
+                    <button type="submit" class="btn-delete" id="delete-{{ b['id'] }}">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}
